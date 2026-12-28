@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import type { CompilerError, SourceSpan } from '../types/compiler';
 
 interface PgnEditorProps {
   value: string;
   onChange: (next: string) => void;
   onCompileShortcut: () => void;
+  onOpenTutorial?: () => void;
   highlightSpan: SourceSpan | null;
   error: CompilerError | null;
   filename: string;
@@ -80,6 +82,7 @@ export function PgnEditor({
   value,
   onChange,
   onCompileShortcut,
+  onOpenTutorial,
   highlightSpan,
   error,
   filename,
@@ -180,6 +183,17 @@ export function PgnEditor({
           )}
         </div>
         <div className="flex items-center gap-3 text-[10px] text-slate-400">
+          {onOpenTutorial && (
+            <button
+              type="button"
+              onClick={onOpenTutorial}
+              title="Open interactive PGN & compiler tutorial"
+              className="flex items-center gap-1 border border-[#242c38] bg-[#141922] px-1.5 py-0.5 text-[10px] text-slate-300 transition-colors hover:border-sky-500/60 hover:text-sky-300"
+            >
+              <BookOpen className="h-2.5 w-2.5" />
+              GUIDE
+            </button>
+          )}
           <span>
             Ln {cursor.line}, Col {cursor.col}
           </span>
@@ -224,20 +238,28 @@ export function PgnEditor({
             aria-hidden="true"
             className="pgn-editor-layer pointer-events-none absolute inset-0 m-0 overflow-hidden px-3 py-2"
           >
-            {renderedSegments.map((seg, i) => {
-              let bg = '';
-              if (seg.isError) {
-                bg = 'bg-red-500/30 underline decoration-red-400 decoration-wavy';
-              } else if (seg.isSelected) {
-                bg = 'bg-amber-400/25 outline outline-1 outline-amber-400/70';
-              }
-              return (
-                <span key={i} className={`${seg.className} ${bg}`}>
-                  {seg.text}
-                </span>
-              );
-            })}
-            {value.endsWith('\n') ? ' ' : ''}
+            {value.length === 0 ? (
+              <span className="text-slate-600">
+                {'1. e4 e5\n2. Nf3 Nc6\n3. Bc4 Bc5\n4. O-O Nf6'}
+              </span>
+            ) : (
+              <>
+                {renderedSegments.map((seg, i) => {
+                  let bg = '';
+                  if (seg.isError) {
+                    bg = 'bg-red-500/30 underline decoration-red-400 decoration-wavy';
+                  } else if (seg.isSelected) {
+                    bg = 'bg-amber-400/25 outline outline-1 outline-amber-400/70';
+                  }
+                  return (
+                    <span key={i} className={`${seg.className} ${bg}`}>
+                      {seg.text}
+                    </span>
+                  );
+                })}
+                {value.endsWith('\n') ? ' ' : ''}
+              </>
+            )}
           </pre>
 
           <textarea
@@ -258,7 +280,6 @@ export function PgnEditor({
             autoComplete="off"
             autoCorrect="off"
             aria-label="PGN source code editor"
-            placeholder="1. e4 e5&#10;2. Nf3 Nc6&#10;3. Bb5 a6"
             className="pgn-editor-layer absolute inset-0 h-full w-full resize-none bg-transparent px-3 py-2 text-transparent caret-emerald-400 focus:outline-none"
           />
         </div>

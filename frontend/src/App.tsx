@@ -13,6 +13,7 @@ import { PgnEditor } from './components/PgnEditor';
 import { SemanticInspector } from './components/SemanticInspector';
 import { SyntaxInspector } from './components/SyntaxInspector';
 import { TraceTerminal } from './components/TraceTerminal';
+import { TutorialModal } from './components/TutorialModal';
 import type {
   BoardState,
   CompilerEvent,
@@ -86,6 +87,7 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [errorBoardMode, setErrorBoardMode] = useState<boolean>(false);
+  const [tutorialOpen, setTutorialOpen] = useState<boolean>(false);
 
   const isDirty = Boolean(result && result.source !== pgn.replace(/\r\n/g, '\n'));
 
@@ -388,6 +390,7 @@ export default function App() {
           setPgn(sample.pgn);
           void runCompile(sample.pgn, sample.filename);
         }}
+        onOpenTutorial={() => setTutorialOpen(true)}
         onCompile={() => void runCompile(pgn, filename)}
         onClear={() => {
           setPgn('');
@@ -430,6 +433,7 @@ export default function App() {
                 setPgn(next);
               }}
               onCompileShortcut={() => void runCompile(pgn, filename)}
+              onOpenTutorial={() => setTutorialOpen(true)}
               highlightSpan={highlightSpan}
               error={result?.error ?? null}
               filename={filename}
@@ -568,6 +572,19 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <TutorialModal
+        open={tutorialOpen}
+        onClose={() => setTutorialOpen(false)}
+        onTryExample={(samplePgn, sampleFilename, tab) => {
+          setTutorialOpen(false);
+          setSelectedSampleId('');
+          setFilename(sampleFilename);
+          setPgn(samplePgn);
+          setActiveTab(tab);
+          void runCompile(samplePgn, sampleFilename);
+        }}
+      />
     </div>
   );
 }

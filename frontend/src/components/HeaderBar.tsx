@@ -1,4 +1,4 @@
-import { Play, RotateCcw, Trash2, Terminal, ChevronDown } from 'lucide-react';
+import { BookOpen, Play, RotateCcw, Trash2, Terminal, ChevronDown } from 'lucide-react';
 import type { CompileResponse, HealthResponse, SampleInput } from '../types/compiler';
 
 interface HeaderBarProps {
@@ -10,6 +10,7 @@ interface HeaderBarProps {
   samples: SampleInput[];
   selectedSampleId: string;
   onSelectSample: (sample: SampleInput) => void;
+  onOpenTutorial: () => void;
   onCompile: () => void;
   onClear: () => void;
   onReset: () => void;
@@ -24,6 +25,7 @@ export function HeaderBar({
   samples,
   selectedSampleId,
   onSelectSample,
+  onOpenTutorial,
   onCompile,
   onClear,
   onReset,
@@ -118,6 +120,16 @@ export function HeaderBar({
           </select>
           <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenTutorial}
+          title="Open interactive PGN & compiler tutorial"
+          className="flex items-center gap-1 border border-[#242c38] bg-[#141922] px-2 py-1 text-[11px] text-slate-300 transition-colors hover:border-sky-500/60 hover:text-sky-300"
+        >
+          <BookOpen className="h-3 w-3" />
+          <span className="hidden sm:inline">GUIDE</span>
+        </button>
 
         <button
           type="button"
